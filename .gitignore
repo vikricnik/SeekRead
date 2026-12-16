@@ -8,6 +8,12 @@ target/
 # Cargo.lock stays in git: the workspace builds programs (the relay, the CLI).
 # The template's "debug/" is left out: it would also hide android/app/src/debug.
 
+# Superpowers skills
+docs/superpowers
+
+# Testdata
+*.pem
+
 ### Swift / Xcode ###
 xcuserdata/
 DerivedData/
