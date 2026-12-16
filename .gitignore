@@ -1,0 +1,62 @@
+# Based on GitHub's standard templates (github.com/github/gitignore): Rust, Swift, Android
+# and Global/macOS, trimmed to the tools this repository uses. This project's own rules are last.
+
+### Rust ###
+target/
+**/*.rs.bk
+*.pdb
+# Cargo.lock stays in git: the workspace builds programs (the relay, the CLI).
+# The template's "debug/" is left out: it would also hide android/app/src/debug.
+
+### Swift / Xcode ###
+xcuserdata/
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+.build/
+.swiftpm/
+
+### Android ###
+.gradle/
+build/
+local.properties
+*.log
+captures/
+.externalNativeBuild/
+.cxx/
+*.aab
+*.apk
+output-metadata.json
+*.iml
+.idea/
+*.jks
+*.keystore
+google-services.json
+*.hprof
+
+### macOS ###
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+### This project ###
+# Secrets: the relay key, the APNs key, the Firebase service account (see README, "Real pushes").
+*.key
+*.p8
+*-firebase-adminsdk-*.json
+*service-account*.json
+# The relay's tests use throwaway keys, which belong in git.
+!relay/testdata/*.p8
+
+# Local databases (CLI, tests).
+*.db
+*.db-*
+
+# Made by scripts/build-ios.sh and scripts/build-android.sh.
+ios/MessengerKit/messenger_ffiFFI.xcframework/
+ios/MessengerKit/Sources/MessengerFFI/
+android/app/src/main/jniLibs/
+android/app/src/main/java/uniffi/
