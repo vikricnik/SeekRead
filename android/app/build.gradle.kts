@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.messenger"
-        minSdk = 26
+        minSdk = 30
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -30,11 +30,11 @@ android {
 
 dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.compose.material3:material3:1.4.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
-    implementation("androidx.lifecycle:lifecycle-process:2.11.0")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("net.java.dev.jna:jna:5.12.1@aar")  // the UniFFI bindings call the Rust core through JNA
+    implementation("androidx.compose.material3:material3:1.5.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+    implementation("androidx.lifecycle:lifecycle-process:2.11.1")
+    implementation("com.squareup.okhttp3:okhttp:5.5.1")
+    implementation("net.java.dev.jna:jna:5.19.1@aar")  // the UniFFI bindings call the Rust core through JNA
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")  // QR codes: show and scan
     implementation("com.google.firebase:firebase-messaging:26.0.3")  // wake pushes
     androidTestImplementation("androidx.test:runner:1.7.0")

@@ -357,12 +357,14 @@
 		A00000000000000000000051 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				BUNDLE_ID = com.seek.read;
 				CODE_SIGN_ENTITLEMENTS = Support/Messenger.entitlements;
+				DEVELOPMENT_TEAM = BM2639YAA5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Support/Messenger-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Messenger;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connects to a relay on your local network while testing.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan a contact's code to start a chat.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connects to a relay on your local network while testing.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -371,19 +373,23 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID)";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.seek.read;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				RELAY_URL = "ws://192.168.0.104:8080";
 			};
 			name = Debug;
 		};
 		A00000000000000000000052 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				BUNDLE_ID = com.seek.read;
 				CODE_SIGN_ENTITLEMENTS = Support/Messenger.entitlements;
+				DEVELOPMENT_TEAM = BM2639YAA5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Support/Messenger-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Messenger;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connects to a relay on your local network while testing.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan a contact's code to start a chat.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connects to a relay on your local network while testing.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -392,7 +398,9 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID)";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.seek.read;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				RELAY_URL = "ws://192.168.0.104:8080";
 			};
 			name = Release;
 		};
@@ -400,7 +408,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				BUNDLE_ID = com.seek.read;
 				CODE_SIGN_ENTITLEMENTS = Support/NotificationService.entitlements;
+				DEVELOPMENT_TEAM = BM2639YAA5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Support/NotificationService-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = NotificationService;
@@ -411,6 +421,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID).NotificationService";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.seek.read.NotificationService;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 			};
@@ -420,7 +431,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				BUNDLE_ID = com.seek.read;
 				CODE_SIGN_ENTITLEMENTS = Support/NotificationService.entitlements;
+				DEVELOPMENT_TEAM = BM2639YAA5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Support/NotificationService-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = NotificationService;
@@ -431,6 +444,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID).NotificationService";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.seek.read.NotificationService;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 			};
