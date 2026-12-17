@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import os
 
 public enum Change: Sendable {
@@ -17,6 +18,9 @@ public actor Engine {
     private var socket: URLSessionWebSocketTask?
     private var heard = ContinuousClock.now
     private var online = false
+    /// The wait between connection attempts, and whether a network change has cut it short.
+    private var retry: Task<Void, Never>?
+    private var retryNow = false
 
     /// Opens the shared database, waiting while the other process has it, unless `wait` is false.
     public static func open(_ config: Config, wait: Bool) async throws -> Engine? {
@@ -38,8 +42,11 @@ public actor Engine {
         (changes, continuation) = AsyncStream.makeStream()
     }
 
-    /// Connects and answers the relay until `close()`, reconnecting after 1, 2, 4 … 30 s.
+    /// Connects and answers the relay until `close()`, reconnecting after about 1, 2, 4 … 30 s, or at
+    /// once on a new network.
     public func run() async {
+        let monitor = watchNetwork()
+        defer { monitor.cancel() }
         var delay = Duration.seconds(1)
         while messenger != nil {
             let socket = URLSession.shared.webSocketTask(with: relayURL)
@@ -62,9 +69,39 @@ public actor Engine {
             if self.socket === socket { self.socket = nil }
             setOnline(false)
             guard messenger != nil else { break }
-            try? await Task.sleep(for: delay)
-            delay = min(delay * 2, .seconds(30))
+            if !retryNow {
+                // 50–100 % of the wait, so phones don't all reconnect in the same second after a relay restart.
+                let wait = Task { [delay] in _ = try? await Task.sleep(for: delay * Double.random(in: 0.5...1)) }
+                retry = wait
+                await wait.value
+            }
+            delay = retryNow ? .seconds(1) : min(delay * 2, .seconds(30))
+            retryNow = false
         }
+    }
+
+    /// A connection doesn't survive a switch of network (Wi-Fi to mobile data, a lift and back):
+    /// reconnect at once instead of after a missed pong and the backoff.
+    private func watchNetwork() -> NWPathMonitor {
+        let monitor = NWPathMonitor()
+        // The first update is the network we start on; later ones may be new.
+        let last = OSAllocatedUnfairLock<(seen: Bool, interface: String?)>(initialState: (false, nil))
+        monitor.pathUpdateHandler = { path in
+            let interface = path.status == .satisfied ? path.availableInterfaces.first?.name : nil
+            let isNew = last.withLock { last in
+                defer { last = (true, interface) }
+                return last.seen && interface != nil && interface != last.interface
+            }
+            if isNew { Task { await self.networkChanged() } }
+        }
+        monitor.start(queue: DispatchQueue(label: "Engine.network"))
+        return monitor
+    }
+
+    private func networkChanged() {
+        retryNow = true
+        retry?.cancel()
+        socket?.cancel(with: .goingAway, reason: nil)
     }
 
     /// A connection can die without failing (a lift, a network switch). Ping every 20 s; without a pong

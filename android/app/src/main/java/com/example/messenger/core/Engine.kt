@@ -1,24 +1,28 @@
 package com.example.messenger.core
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.SystemClock
 import android.util.Base64
 import com.example.messenger.BuildConfig
 import java.io.File
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.random.Random
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -51,13 +55,35 @@ class Engine(context: Context) {
     private var runner: Job? = null
     @Volatile private var socket: WebSocket? = null
     @Volatile private var heard = 0L
+    /** A network change ends the wait between connection attempts. */
+    private val reconnectNow = Channel<Unit>(Channel.CONFLATED)
+
+    init {
+        // A connection doesn't survive a switch of network (Wi-Fi to mobile data, a lift and back):
+        // reconnect at once instead of after a missed pong and the backoff.
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        var current: Network? = connectivity.activeNetwork
+        connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                if (network != current) {
+                    reconnectNow.trySend(Unit)
+                    socket?.cancel()
+                }
+                current = network
+            }
+
+            override fun onLost(network: Network) {
+                if (network == current) current = null
+            }
+        })
+    }
 
     private val _online = MutableStateFlow(false)
     val online: StateFlow<Boolean> = _online
     private val _events = MutableSharedFlow<Event>(extraBufferCapacity = 64)
     val events: SharedFlow<Event> = _events
 
-    /** Connects and answers the relay until [stop], reconnecting after 1, 2, 4 … 30 s. */
+    /** Connects and answers the relay until [stop], reconnecting after about 1, 2, 4 … 30 s, or at once on a new network. */
     @Synchronized
     fun start() {
         if (runner?.isActive == true) return
@@ -101,8 +127,10 @@ class Engine(context: Context) {
                     _online.value = false
                 }
                 if (answered.get()) wait = 1_000L
-                delay(wait)
-                wait = (wait * 2).coerceAtMost(30_000L)
+                // 50–100 % of the wait, so phones don't all reconnect in the same second after a relay restart.
+                val jittered = (wait * Random.nextDouble(0.5, 1.0)).toLong()
+                val newNetwork = withTimeoutOrNull(jittered) { reconnectNow.receive() } != null
+                wait = if (newNetwork) 1_000L else (wait * 2).coerceAtMost(30_000L)
             }
         }
     }
