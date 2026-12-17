@@ -4,6 +4,8 @@
 # Needs cargo on PATH and the aarch64-apple-ios and aarch64-apple-ios-sim targets.
 set -eu
 cd "$(dirname "$0")/.."
+# A Homebrew-installed Rust may come first on PATH and has no iOS targets: use rustup's toolchain.
+if command -v rustup >/dev/null 2>&1; then PATH="$(dirname "$(rustup which cargo)"):$PATH"; fi
 
 # Rust and SQLCipher's C code must target the same iOS version as the app.
 export IPHONEOS_DEPLOYMENT_TARGET=17.0

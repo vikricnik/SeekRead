@@ -22,7 +22,7 @@ How the rules are carried out: [docs/design.md](docs/design.md).
 
 ## 3. Code
 
-1. **One core.** Protocol, crypto and storage live once, in Rust (`proto/`, `core/`). The apps are thin shells over it through `ffi/`.
+1. **One core.** Protocol, crypto and storage live once, in Rust (`shared/proto/`, `shared/core/`). The apps are thin shells over it through `shared/ffi/`.
 2. **Boring and small.** Prefer the standard library and existing dependencies. Add a dependency only when it saves real work, and never in the crypto path without review.
 3. **Tests come with behaviour.** Changes to the core, the relay or the read-once rules ship with a test. `cargo test --workspace` stays green.
 4. **No silent data loss.** A message is never dropped without the sender still holding it to re-send.

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["proto", "core", "relay", "cli", "ffi"]
+members = ["shared/proto", "shared/core", "shared/ffi", "relay", "cli"]
 
 [workspace.package]
 version = "0.1.0"
@@ -8,8 +8,8 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
-messenger-proto = { path = "proto" }
-messenger-core = { path = "core" }
+messenger-proto = { path = "shared/proto" }
+messenger-core = { path = "shared/core" }
 messenger-relay = { path = "relay" }
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "json", "form"] }
 base64 = "0.23"

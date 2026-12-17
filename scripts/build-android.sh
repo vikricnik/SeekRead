@@ -4,6 +4,8 @@
 # Needs cargo on PATH, the aarch64-linux-android target and the Android NDK.
 set -eu
 cd "$(dirname "$0")/.."
+# A Homebrew-installed Rust may come first on PATH and has no Android targets: use rustup's toolchain.
+if command -v rustup >/dev/null 2>&1; then PATH="$(dirname "$(rustup which cargo)"):$PATH"; fi
 
 sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 ndk="${ANDROID_NDK_HOME:-$sdk/ndk/$(ls "$sdk/ndk" | tail -1)}"
@@ -18,5 +20,6 @@ mkdir -p android/app/src/main/jniLibs/arm64-v8a
 cp target/aarch64-linux-android/release/libmessenger_ffi.so android/app/src/main/jniLibs/arm64-v8a/
 
 cargo build -p messenger-ffi --lib
+# --no-format: the bindings are generated and git-ignored, so there is no point formatting them with ktlint.
 cargo run -q -p messenger-ffi --features bindgen --bin uniffi-bindgen -- \
-    generate --library target/debug/libmessenger_ffi.dylib --language kotlin --out-dir android/app/src/main/java
+    generate --library target/debug/libmessenger_ffi.dylib --language kotlin --no-format --out-dir android/app/src/main/java
