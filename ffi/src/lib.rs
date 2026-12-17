@@ -132,7 +132,7 @@ impl Messenger {
     }
 
     pub fn chats(&self) -> Result<Vec<Chat>> {
-        let client = self.client();
+        let mut client = self.client();
         client
             .chats()?
             .into_iter()

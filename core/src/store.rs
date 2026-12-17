@@ -1,4 +1,4 @@
-use rusqlite::Connection;
+use diesel::{Connection, SqliteConnection, connection::SimpleConnection};
 
 use crate::Result;
 
@@ -57,26 +57,20 @@ CREATE TABLE IF NOT EXISTS held (
 );
 ";
 
-/// Opens the SQLCipher database with a raw 32-byte key.
-pub fn open(path: &str, key: &[u8; 32]) -> Result<Connection> {
-    let db = Connection::open(path)?;
+/// Opens the SQLCipher database with a raw 32-byte key. No migrations yet: while this is a prototype,
+/// a schema change means deleting the app's data.
+pub fn open(path: &str, key: &[u8; 32]) -> Result<SqliteConnection> {
+    let mut db = SqliteConnection::establish(path)?;
     let hex: String = key.iter().map(|b| format!("{b:02x}")).collect();
     // The key must be the first statement on the connection.
-    db.execute_batch(&format!("PRAGMA key = \"x'{hex}'\";"))?;
-    db.execute_batch("PRAGMA secure_delete = ON; PRAGMA foreign_keys = ON;")?;
-    db.query_row("PRAGMA journal_mode = WAL", [], |_| Ok(()))?;
-    db.execute_batch(SCHEMA)?;
-    // Databases from before nicknames lack the column.
-    let has_name: bool =
-        db.query_row("SELECT COUNT(*) FROM pragma_table_info('chats') WHERE name = 'name'", [], |r| r.get(0))?;
-    if !has_name {
-        db.execute_batch("ALTER TABLE chats ADD COLUMN name TEXT")?;
-    }
+    db.batch_execute(&format!("PRAGMA key = \"x'{hex}'\";"))?;
+    db.batch_execute("PRAGMA secure_delete = ON; PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;")?;
+    db.batch_execute(SCHEMA)?;
     Ok(db)
 }
 
 /// Deleted rows are already zeroed (`secure_delete`); this also empties the WAL file.
-pub fn truncate_wal(db: &Connection) -> Result<()> {
-    db.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
+pub fn truncate_wal(db: &mut SqliteConnection) -> Result<()> {
+    db.batch_execute("PRAGMA wal_checkpoint(TRUNCATE)")?;
     Ok(())
 }

@@ -5,6 +5,7 @@ mod client;
 mod envelope;
 mod pairing;
 mod pq;
+mod schema;
 mod store;
 #[cfg(test)]
 mod tests;
@@ -20,7 +21,9 @@ pub const MAX_TEXT_BYTES: usize = 16 * 1024;
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("database: {0}")]
-    Db(#[from] rusqlite::Error),
+    Db(#[from] diesel::result::Error),
+    #[error("database: {0}")]
+    DbOpen(#[from] diesel::ConnectionError),
     #[error("crypto: {0}")]
     Crypto(String),
     #[error("not a valid pairing code")]

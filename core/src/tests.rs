@@ -227,31 +227,15 @@ fn reopening_the_database_keeps_keys_and_chats() {
 }
 
 #[test]
-fn nicknames_stay_local_and_survive_old_databases() {
-    let dir = std::env::temp_dir().join(format!("messenger-core-test-{}", b64(random_bytes::<6>()).replace('/', "_")));
-    std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("n.db");
-    let path = path.to_str().unwrap();
-    let key = random_bytes();
-    let mut a = Client::open(path, &key, relay_public_key(&RELAY_SECRET)).unwrap();
-    let mut b = client("b");
+fn nicknames_stay_local() {
+    let (mut a, mut b) = (client("a"), client("b"));
     let (chat_a, _) = pair(&mut a, &mut b);
-
     a.rename_chat(chat_a, "  Bob \n").unwrap();
     assert_eq!(a.chats().unwrap()[0].name.as_deref(), Some("Bob"));
     assert_eq!(b.chats().unwrap()[0].name, None, "never sent to the other phone");
     a.rename_chat(chat_a, " ").unwrap();
     assert_eq!(a.chats().unwrap()[0].name, None, "blank clears it");
     assert!(matches!(a.rename_chat(chat_a + 99, "x"), Err(Error::UnknownChat)));
-
-    // A database from before nicknames gets the column when opened.
-    drop(a);
-    crate::store::open(path, &key).unwrap().execute_batch("ALTER TABLE chats DROP COLUMN name").unwrap();
-    let mut a = Client::open(path, &key, relay_public_key(&RELAY_SECRET)).unwrap();
-    assert_eq!(a.chats().unwrap()[0].name, None);
-    a.rename_chat(chat_a, "Bob").unwrap();
-    assert_eq!(a.chats().unwrap()[0].name.as_deref(), Some("Bob"));
-    std::fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]
@@ -268,7 +252,10 @@ fn a_receipt_that_cannot_be_sent_leaves_the_message_unread() {
     route(out.frames, &mut [&mut a, &mut b]);
 
     // B's session can't be loaded, so the receipt can't be encrypted and open_chat fails.
-    crate::store::open(path, &key).unwrap().execute("UPDATE chats SET session = 'broken'", []).unwrap();
+    use crate::schema::chats;
+    use diesel::{ExpressionMethods, RunQueryDsl};
+    let mut db = crate::store::open(path, &key).unwrap();
+    diesel::update(chats::table).set(chats::session.eq("broken")).execute(&mut db).unwrap();
     assert!(b.open_chat(chat_b, NOW).is_err());
     b.purge(NOW).unwrap();
     assert_eq!(b.chats().unwrap()[0].unread, 1, "never shown, so not read, and the purge kept it");

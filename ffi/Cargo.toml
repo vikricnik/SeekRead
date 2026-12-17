@@ -25,4 +25,4 @@ uniffi.workspace = true
 
 # SQLCipher needs OpenSSL on Android (none in the NDK); Apple platforms use CommonCrypto.
 [target.'cfg(target_os = "android")'.dependencies]
-rusqlite = { workspace = true, features = ["bundled-sqlcipher-vendored-openssl"] }
+libsqlite3-sys = { workspace = true, features = ["bundled-sqlcipher-vendored-openssl"] }
