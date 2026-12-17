@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.io.File
+import java.io.FileOutputStream
 import java.security.KeyStore
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -31,9 +32,13 @@ object DbKey {
         val key = ByteArray(32).also { SecureRandom().nextBytes(it) }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, wrapper)
-        // Written whole, then renamed: a crash mid-write must not leave a key that can't be read.
+        // Written whole and synced, then renamed: neither a crash nor a power cut may leave a key that
+        // can't be read, while the database it opens is already on disk (SQLite syncs every commit).
         val partial = File(context.noBackupFilesDir, "db.key.tmp")
-        partial.writeBytes(cipher.iv + cipher.doFinal(key))
+        FileOutputStream(partial).use {
+            it.write(cipher.iv + cipher.doFinal(key))
+            it.fd.sync()
+        }
         check(partial.renameTo(file)) { "can't save the database key" }
         return key
     }

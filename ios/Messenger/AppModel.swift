@@ -11,6 +11,9 @@ final class AppModel {
     private(set) var shown: Int64?
     private(set) var messages: [MessageView] = []
     private(set) var pairedChats: Set<Int64> = []
+    /// Set from the scene phase. Only a chat on a visible screen counts as read: while inactive
+    /// (Control Center, a call, the app switcher) the lock cover hides it.
+    var onScreen = false
     var problem: String?
     /// Our push token, as the OS gives it; every ticket we hand out carries it.
     var wakeTarget: (Platform, String)? {
@@ -105,9 +108,9 @@ final class AppModel {
         guard let engine else { return }
         do {
             chats = try await engine.chats()
-            // Opening marks messages read: only while the app is in front. In the background nobody
-            // sees them, and the next purge would delete them unseen.
-            if let shown, wantsActive { messages = try await engine.openChat(shown) }
+            // Opening marks messages read: only while the chat can be seen. Otherwise nobody sees
+            // them, and the purge when the app leaves the front would delete them unseen.
+            if let shown, onScreen { messages = try await engine.openChat(shown) }
         } catch {
             report(error)
         }
@@ -150,7 +153,7 @@ final class AppModel {
 
     /// Throws for a bad code, so the pairing screen can say so and keep scanning.
     func scan(_ code: String) async throws -> Scanned? {
-        let scanned = try await engine?.scan(code.trimmingCharacters(in: .whitespacesAndNewlines))
+        let scanned = try await engine?.scan(code)
         await refresh()
         return scanned
     }

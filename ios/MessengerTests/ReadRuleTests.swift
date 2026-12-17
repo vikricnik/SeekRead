@@ -9,6 +9,7 @@ final class ReadRuleTests: XCTestCase {
     func testAMessageThatArrivesInTheBackgroundIsStillThereWhenTheChatIsSeen() async throws {
         let config = try Config()
         // The host app's scene may still sit behind the notification permission prompt, inactive.
+        model.onScreen = true
         model.setActive(true)
         try await waitFor("the app to connect") { model.online }
 
@@ -23,9 +24,22 @@ final class ReadRuleTests: XCTestCase {
         try await waitFor("pairing") { model.pairedChats.contains(offer.chat) }
         await model.show(offer.chat)
 
+        // Covered (Control Center, a call): what arrives now stays unread until the chat is seen again.
+        model.onScreen = false
+        try await peer.say("still there?")
+        try await waitFor("the message to arrive") { model.chats.first { $0.id == offer.chat }?.unread == 1 }
+        try await Task.sleep(for: .milliseconds(500)) // time for a wrong open to finish
+        await model.show(offer.chat) // refreshes the list; opens nothing while covered
+        XCTAssertEqual(model.chats.first { $0.id == offer.chat }?.unread, 1, "covered, so not read")
+        XCTAssertFalse(model.messages.contains { $0.text == "still there?" })
+        model.onScreen = true
+        await model.show(offer.chat)
+        XCTAssert(model.messages.contains { $0.text == "still there?" })
+
         // The app sends while the peer is away, so after leaving the screen it stays connected, waiting.
         peer.disconnect()
         await model.send("are you there?", to: offer.chat)
+        model.onScreen = false
         model.setActive(false)
         // The peer comes back and answers before it ACKs, while the app is still in the background.
         peer.holdingAcks = true
@@ -36,6 +50,7 @@ final class ReadRuleTests: XCTestCase {
         await peer.releaseAcks()
         try await waitFor("the app to close its connection") { !model.online }
 
+        model.onScreen = true
         model.setActive(true)
         try await waitFor("the answer on screen") { model.messages.contains { $0.text == "yes, here" } }
 

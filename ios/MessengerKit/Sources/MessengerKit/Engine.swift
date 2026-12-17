@@ -91,8 +91,8 @@ public actor Engine {
         continuation.finish()
     }
 
-    /// True once nothing has come from the relay for `quiet`.
-    public func isQuiet(for quiet: Duration) -> Bool { ContinuousClock.now - heard > quiet }
+    /// True once connected and nothing has come from the relay for `quiet`.
+    public func isQuiet(for quiet: Duration) -> Bool { online && ContinuousClock.now - heard > quiet }
 
     // MARK: The core's calls; each sends the frames it produced.
 

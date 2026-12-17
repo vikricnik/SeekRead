@@ -328,10 +328,11 @@ impl Client {
             rows.iter().filter(|(m, seen)| !m.outgoing && !seen).map(|(m, _)| m.id.clone()).collect();
         let mut out = Output::default();
         if !newly_read.is_empty() {
-            self.db.execute("UPDATE messages SET seen = 1 WHERE chat_id = ?1 AND outgoing = 0", [chat])?;
+            // Receipts first: if one fails, nothing is marked read (and purged unseen); the next open retries.
             for ids in newly_read.chunks(RECEIPT_CHUNK) {
                 out.frames.extend(self.send_envelope(chat, Body::Read { ids: ids.to_vec() }, now)?);
             }
+            self.db.execute("UPDATE messages SET seen = 1 WHERE chat_id = ?1 AND outgoing = 0", [chat])?;
         }
         Ok((rows.into_iter().map(|(m, _)| m).collect(), out))
     }

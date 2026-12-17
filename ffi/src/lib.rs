@@ -210,7 +210,7 @@ mod tests {
     fn bridge_pairs_and_chats_over_json() {
         let (a, b) = (messenger(), messenger());
         let offer = a.start_pairing().unwrap();
-        let on_b = b.scan(offer.code, NOW).unwrap();
+        let on_b = b.scan(format!(" {}\n", offer.code), NOW).unwrap(); // the apps pass scans and pastes untrimmed
         let reply = on_b.reply.clone().expect("an offer gets a code to show back");
         route(on_b.output.frames, &[&a, &b]); // B's hello waits on A until A scans B's code
         let on_a = a.scan(reply, NOW).unwrap();

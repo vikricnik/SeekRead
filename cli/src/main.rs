@@ -105,7 +105,7 @@ async fn run(node: &mut Node, line: &str) -> Result<(), Error> {
         "open" => {
             let chat: ChatId = rest.parse()?;
             let (messages, out) = node.client.open_chat(chat, now())?;
-            node.apply(out).await?;
+            // Show first: they are marked read already, and a failed send must not hide them.
             for m in &messages {
                 let (who, state) = match (m.outgoing, m.read_by_peer) {
                     (false, _) => ("them:", ""),
@@ -114,6 +114,7 @@ async fn run(node: &mut Node, line: &str) -> Result<(), Error> {
                 };
                 println!("{who} {}{state}", m.text);
             }
+            node.apply(out).await?;
             node.client.leave_chat(chat)?; // what was read is deleted now
         }
         _ => println!("{HELP}"),
@@ -135,7 +136,9 @@ fn load_or_create_key(path: &str) -> std::io::Result<[u8; 32]> {
         Ok(bytes) => bytes.try_into().map_err(|_| std::io::Error::other(format!("{path}: expected 32 bytes"))),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             let key = random_bytes::<32>();
-            fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path)?.write_all(&key)?;
+            let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path)?;
+            file.write_all(&key)?;
+            file.sync_all()?; // the database syncs every commit; without its key on disk it is lost
             Ok(key)
         }
         Err(e) => Err(e),

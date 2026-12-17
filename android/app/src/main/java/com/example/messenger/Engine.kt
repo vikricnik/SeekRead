@@ -121,7 +121,7 @@ class Engine(context: Context) {
 
     fun startPairing(): Offer = messenger.startPairing().also { send(it.output) }
 
-    fun scan(code: String): Scanned = messenger.scan(code.trim(), now()).also { send(it.output) }
+    fun scan(code: String): Scanned = messenger.scan(code, now()).also { send(it.output) }
 
     fun sendText(chat: Long, text: String) = send(messenger.sendText(chat, text, now()))
 

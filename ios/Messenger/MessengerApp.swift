@@ -26,6 +26,7 @@ struct MessengerApp: App {
         }
         .onChange(of: phase, initial: true) { _, phase in
             guard !fetchOnce else { return }
+            model.onScreen = phase == .active
             switch phase {
             case .active: model.setActive(true)
             case .background: model.setActive(false)
