@@ -127,6 +127,7 @@ public actor Engine {
 
     public func leaveChat(_ chat: Int64) throws { try core().leaveChat(chat: chat) }
     public func deleteChat(_ chat: Int64) throws { try core().deleteChat(chat: chat) }
+    public func renameChat(_ chat: Int64, to name: String) throws { try core().renameChat(chat: chat, name: name) }
     public func purge() throws { try core().purge(now: Self.now) }
     public func pending() throws -> UInt64 { try core().pending() }
 

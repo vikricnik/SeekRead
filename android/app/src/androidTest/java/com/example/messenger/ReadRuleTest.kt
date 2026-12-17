@@ -9,6 +9,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.messenger.ui.AppModel
 import java.io.File
 import java.security.SecureRandom
 import kotlinx.coroutines.runBlocking

@@ -19,7 +19,9 @@ CREATE TABLE IF NOT EXISTS chats (
     -- The post-quantum layer: A's own QR secret until B's code is scanned, then both chains.
     pq_secret BLOB,
     pq_send BLOB,
-    pq_recv BLOB
+    pq_recv BLOB,
+    -- A nickname set on this phone; never sent anywhere.
+    name TEXT
 );
 CREATE TABLE IF NOT EXISTS messages (
     chat_id INTEGER NOT NULL REFERENCES chats (id) ON DELETE CASCADE,
@@ -64,6 +66,12 @@ pub fn open(path: &str, key: &[u8; 32]) -> Result<Connection> {
     db.execute_batch("PRAGMA secure_delete = ON; PRAGMA foreign_keys = ON;")?;
     db.query_row("PRAGMA journal_mode = WAL", [], |_| Ok(()))?;
     db.execute_batch(SCHEMA)?;
+    // Databases from before nicknames lack the column.
+    let has_name: bool =
+        db.query_row("SELECT COUNT(*) FROM pragma_table_info('chats') WHERE name = 'name'", [], |r| r.get(0))?;
+    if !has_name {
+        db.execute_batch("ALTER TABLE chats ADD COLUMN name TEXT")?;
+    }
     Ok(db)
 }
 

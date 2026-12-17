@@ -227,6 +227,34 @@ fn reopening_the_database_keeps_keys_and_chats() {
 }
 
 #[test]
+fn nicknames_stay_local_and_survive_old_databases() {
+    let dir = std::env::temp_dir().join(format!("messenger-core-test-{}", b64(random_bytes::<6>()).replace('/', "_")));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("n.db");
+    let path = path.to_str().unwrap();
+    let key = random_bytes();
+    let mut a = Client::open(path, &key, relay_public_key(&RELAY_SECRET)).unwrap();
+    let mut b = client("b");
+    let (chat_a, _) = pair(&mut a, &mut b);
+
+    a.rename_chat(chat_a, "  Bob \n").unwrap();
+    assert_eq!(a.chats().unwrap()[0].name.as_deref(), Some("Bob"));
+    assert_eq!(b.chats().unwrap()[0].name, None, "never sent to the other phone");
+    a.rename_chat(chat_a, " ").unwrap();
+    assert_eq!(a.chats().unwrap()[0].name, None, "blank clears it");
+    assert!(matches!(a.rename_chat(chat_a + 99, "x"), Err(Error::UnknownChat)));
+
+    // A database from before nicknames gets the column when opened.
+    drop(a);
+    crate::store::open(path, &key).unwrap().execute_batch("ALTER TABLE chats DROP COLUMN name").unwrap();
+    let mut a = Client::open(path, &key, relay_public_key(&RELAY_SECRET)).unwrap();
+    assert_eq!(a.chats().unwrap()[0].name, None);
+    a.rename_chat(chat_a, "Bob").unwrap();
+    assert_eq!(a.chats().unwrap()[0].name.as_deref(), Some("Bob"));
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn a_receipt_that_cannot_be_sent_leaves_the_message_unread() {
     let dir = std::env::temp_dir().join(format!("messenger-core-test-{}", b64(random_bytes::<6>()).replace('/', "_")));
     std::fs::create_dir_all(&dir).unwrap();

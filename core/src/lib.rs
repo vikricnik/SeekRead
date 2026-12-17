@@ -63,4 +63,6 @@ pub struct ChatView {
     pub id: ChatId,
     pub paired: bool,
     pub unread: usize,
+    /// The nickname set on this phone, if any.
+    pub name: Option<String>,
 }

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Messenger</string>
+
+    <!-- Everywhere -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="error_title">Something went wrong</string>
+
+    <!-- Chat list -->
+    <string name="chats_title">Chats</string>
+    <string name="scan_a_code">Scan a code</string>
+    <string name="new_chat">New chat</string>
+    <string name="connecting">Connecting to the relay…</string>
+    <string name="waiting_for_other_phone">Waiting for the other phone</string>
+    <string name="no_chats_title">No chats yet</string>
+    <string name="no_chats_text">Meet in person: one of you shows a code, the other scans it.</string>
+    <string name="delete">Delete</string>
+    <string name="delete_chat_title">Delete this chat?</string>
+    <string name="delete_chat_text">Its messages and keys go, and this contact can\'t reach you any more.</string>
+
+    <!-- Chat -->
+    <string name="back">Back</string>
+    <string name="rename">Rename</string>
+    <string name="message_hint">Message</string>
+    <string name="send">Send</string>
+    <string name="messages_deleted_once_read">Messages are deleted once they\'re read.</string>
+    <string name="sent">✓ Sent</string>
+    <string name="read">✓✓ Read</string>
+    <string name="rename_chat">Rename chat</string>
+    <string name="name">Name</string>
+    <string name="save">Save</string>
+    <string name="nickname_hint">Only on this phone. Leave empty to show the emoji.</string>
+
+    <!-- Pairing -->
+    <string name="pairing_code">Pairing code</string>
+    <string name="scan_their_code">Scan their code</string>
+    <string name="let_them_scan_this">Let them scan this code.</string>
+    <string name="let_them_scan_then_scan_theirs">Let them scan this, then scan theirs.</string>
+    <string name="emoji_must_match">Both phones must show these emoji.</string>
+    <string name="paired">✓ Paired</string>
+    <string name="waiting_for_other_phone_progress">Waiting for the other phone…</string>
+    <string name="open_chat">Open chat</string>
+    <string name="debug_code_label">Code (debug)</string>
+    <string name="debug_use_code">Use code</string>
+
+    <!-- Notifications -->
+    <string name="channel_messages">Messages</string>
+    <string name="new_message">New message</string>
+</resources>

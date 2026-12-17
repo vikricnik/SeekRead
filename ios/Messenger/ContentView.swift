@@ -4,10 +4,11 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @State private var pairing: PairMode?
+    @State private var path: [Int64] = []
 
     var body: some View {
         @Bindable var model = model
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 if !model.online {
                     Label("Connecting to the relay…", systemImage: "wifi.slash").foregroundStyle(.secondary)
@@ -36,7 +37,7 @@ struct ContentView: View {
                     Button("New chat", systemImage: "plus") { pairing = .show }
                 }
             }
-            .sheet(item: $pairing) { PairScreen(mode: $0) }
+            .sheet(item: $pairing) { PairScreen(mode: $0) { path = [$0] } }
             .alert("Something went wrong", isPresented: .constant(model.problem != nil)) {
                 Button("OK") { model.problem = nil }
             } message: {
@@ -52,9 +53,11 @@ struct ChatRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
-                Text(chat.emoji.isEmpty ? "New chat" : chat.emoji).font(.title3)
+                Text(chat.name ?? (chat.emoji.isEmpty ? "New chat" : chat.emoji)).font(.title3)
                 if !chat.paired {
                     Text("Waiting for the other phone").font(.caption).foregroundStyle(.secondary)
+                } else if chat.name != nil {
+                    Text(chat.emoji).font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()

@@ -82,8 +82,10 @@ pub struct Chat {
     pub id: ChatId,
     pub paired: bool,
     pub unread: u64,
-    /// The safety emoji, which also name the chat; empty until both codes are scanned.
+    /// The safety emoji; empty until both codes are scanned. They name the chat when `name` is unset.
     pub emoji: String,
+    /// The nickname set on this phone, if any.
+    pub name: Option<String>,
 }
 
 #[derive(uniffi::Record)]
@@ -140,7 +142,7 @@ impl Messenger {
                     Err(messenger_core::Error::NotPaired) => String::new(),
                     Err(e) => return Err(e.into()),
                 };
-                Ok(Chat { id: c.id, paired: c.paired, unread: c.unread as u64, emoji })
+                Ok(Chat { id: c.id, paired: c.paired, unread: c.unread as u64, emoji, name: c.name })
             })
             .collect()
     }
@@ -161,6 +163,11 @@ impl Messenger {
 
     pub fn delete_chat(&self, chat: ChatId) -> Result<()> {
         Ok(self.client().delete_chat(chat)?)
+    }
+
+    /// A nickname on this phone only; it is never sent. A blank name clears it.
+    pub fn rename_chat(&self, chat: ChatId, name: String) -> Result<()> {
+        Ok(self.client().rename_chat(chat, &name)?)
     }
 
     /// Hellos and messages the other phones were woken for but haven't ACKed yet.
@@ -228,6 +235,8 @@ mod tests {
         assert_eq!(b.open_chat(on_b.chat, NOW).unwrap().messages[0].text, "hi");
         assert_eq!(b.pending().unwrap(), 0, "B's read receipt wakes nobody, so it isn't worth waiting for");
         assert_eq!(b.chats().unwrap()[0].emoji, on_b.emoji);
+        b.rename_chat(on_b.chat, "Alice".into()).unwrap();
+        assert_eq!(b.chats().unwrap()[0].name.as_deref(), Some("Alice"));
 
         assert!(matches!(a.handle("nope".into(), NOW), Err(MessengerError::BadFrame)));
         let short_key = Messenger::open(":memory:".into(), vec![1; 31], vec![2; 32]);

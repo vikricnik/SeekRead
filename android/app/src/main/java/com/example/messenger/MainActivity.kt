@@ -9,7 +9,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
+import com.example.messenger.ui.App
+import com.example.messenger.ui.AppModel
 
 class MainActivity : ComponentActivity() {
     private val model: AppModel by viewModels()
@@ -27,7 +34,16 @@ class MainActivity : ComponentActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         }
         enableEdgeToEdge()
-        setContent { MaterialTheme { App(model) } }
+        setContent {
+            val dark = isSystemInDarkTheme()
+            // Wallpaper colors (Material You) exist from Android 12; Android 11 keeps the defaults.
+            val colors = when {
+                Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
+                dark -> darkColorScheme()
+                else -> lightColorScheme()
+            }
+            MaterialTheme(colorScheme = colors) { App(model) }
+        }
     }
 
     override fun onStart() {

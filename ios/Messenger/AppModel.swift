@@ -162,4 +162,9 @@ final class AppModel {
         do { try await engine?.deleteChat(chat) } catch { report(error) }
         await refresh()
     }
+
+    func rename(_ chat: Int64, to name: String) async {
+        do { try await engine?.renameChat(chat, to: name) } catch { report(error) }
+        await refresh()
+    }
 }

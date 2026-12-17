@@ -296,13 +296,23 @@ impl Client {
     pub fn chats(&self) -> Result<Vec<ChatView>> {
         let mut stmt = self.db.prepare(
             "SELECT c.id, c.paired,
-                    (SELECT COUNT(*) FROM messages m WHERE m.chat_id = c.id AND m.outgoing = 0 AND m.seen = 0)
+                    (SELECT COUNT(*) FROM messages m WHERE m.chat_id = c.id AND m.outgoing = 0 AND m.seen = 0),
+                    c.name
              FROM chats c ORDER BY c.id",
         )?;
         let rows = stmt.query_map([], |r| {
-            Ok(ChatView { id: r.get(0)?, paired: r.get(1)?, unread: r.get::<_, i64>(2)? as usize })
+            Ok(ChatView { id: r.get(0)?, paired: r.get(1)?, unread: r.get::<_, i64>(2)? as usize, name: r.get(3)? })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// A nickname on this phone only; it is never sent. A blank name clears it.
+    pub fn rename_chat(&mut self, chat: ChatId, name: &str) -> Result<()> {
+        let name = Some(name.trim()).filter(|n| !n.is_empty());
+        if self.db.execute("UPDATE chats SET name = ?1 WHERE id = ?2", params![name, chat])? == 0 {
+            return Err(Error::UnknownChat);
+        }
+        Ok(())
     }
 
     /// The chat as shown on screen. Incoming messages count as read now, and the peer gets a receipt.

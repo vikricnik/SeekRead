@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window before Compose draws (launch, splash). values-night has the dark one. -->
+    <style name="Theme.Messenger" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- The QR scanner (zxing's own activity): its look, but it slides up and down like a sheet. -->
+    <style name="Theme.Messenger.Scanner" parent="@style/zxing_CaptureTheme">
+        <item name="android:windowAnimationStyle">@style/SlideUpAnimation</item>
+    </style>
+
+    <style name="SlideUpAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_up_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/hold</item>
+        <item name="android:activityCloseEnterAnimation">@anim/hold</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_down_out</item>
+    </style>
+</resources>

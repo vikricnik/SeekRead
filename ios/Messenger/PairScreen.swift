@@ -11,6 +11,8 @@ enum PairMode: String, Identifiable {
 /// Pairing in person. "show": show my code, then scan theirs. "scan": scan theirs, then show mine.
 struct PairScreen: View {
     let mode: PairMode
+    /// Shows the new chat once this screen is gone.
+    let open: (Int64) -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var offer: Offer?
@@ -34,6 +36,11 @@ struct PairScreen: View {
                         Text("Both phones must show these emoji.").font(.headline)
                         if model.pairedChats.contains(scanned.chat) {
                             Label("Paired", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
+                            Button("Open chat") {
+                                dismiss()
+                                open(scanned.chat)
+                            }
+                            .buttonStyle(.borderedProminent)
                         } else {
                             ProgressView("Waiting for the other phone…")
                         }

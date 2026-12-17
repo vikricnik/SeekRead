@@ -32,6 +32,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+    implementation("androidx.navigation3:navigation3-runtime:1.2.2")
+    implementation("androidx.navigation3:navigation3-ui:1.2.2")  // list -> chat: slides and predictive back
     implementation("androidx.lifecycle:lifecycle-process:2.11.1")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("net.java.dev.jna:jna:5.19.1@aar")  // the UniFFI bindings call the Rust core through JNA

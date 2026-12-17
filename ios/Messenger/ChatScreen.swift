@@ -6,6 +6,10 @@ struct ChatScreen: View {
     let chat: Int64
     @Environment(AppModel.self) private var model
     @State private var draft = ""
+    @State private var renaming = false
+    @State private var newName = ""
+
+    private var current: Chat? { model.chats.first { $0.id == chat } }
 
     var body: some View {
         ScrollView {
@@ -35,8 +39,32 @@ struct ChatScreen: View {
             .padding()
             .background(.bar)
         }
-        .navigationTitle(model.chats.first { $0.id == chat }?.emoji ?? "Chat")
+        .navigationTitle(current?.name ?? current?.emoji ?? "Chat")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // The emoji stay in view under a nickname: they are the safety check.
+            if let name = current?.name {
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 0) {
+                        Text(name).font(.headline)
+                        Text(current?.emoji ?? "").font(.caption)
+                    }
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Rename", systemImage: "pencil") {
+                    newName = current?.name ?? ""
+                    renaming = true
+                }
+            }
+        }
+        .alert("Rename chat", isPresented: $renaming) {
+            TextField("Name", text: $newName)
+            Button("Save") { Task { await model.rename(chat, to: newName) } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Only on this phone. Leave empty to show the emoji.")
+        }
         .task { await model.show(chat) }
         .onDisappear { Task { await model.hide(chat) } }
     }
