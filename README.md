@@ -1,6 +1,6 @@
 # Messenger
 
-An end-to-end encrypted messenger. Phones pair in person by QR code, the relay stores nothing, pushes only wake the phone, and messages are deleted once read. Design: [docs/design.md](docs/design.md).
+An end-to-end encrypted messenger. Phones pair in person by QR code, the relay stores nothing, pushes only wake the phone, and messages are deleted once read. Design: [docs/design.md](docs/design.md). Rules that don't bend: [CONSTITUTION.md](CONSTITUTION.md).
 
 | Folder | What it is |
 |---|---|
